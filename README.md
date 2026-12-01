@@ -1,6 +1,6 @@
 # rn2kmp Pokédex demo
 
-A deeper demo than [`../demo`](../demo), which only shows the setup. Here a React Native app and a Kotlin Multiplatform
+A deeper demo than [`rn2kmp/demo`](https://github.com/rn2kmp/demo), which only shows the setup. Here a React Native app and a Kotlin Multiplatform
 module share a Pokédex, and a **Settings** screen switches, live, who does what.
 
 Same layout as the base demo: `react-native-app/` (Expo, expo-router) and `kotlin-multiplatform-app/` (KMP + Compose
