@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { BelowHeader } from "@/components/BelowHeader";
 import { Segmented } from "@/components/Segmented";
 import { space, text, useColors } from "@/theme";
 import { useSettings, type ScreenName } from "@/settings/settings";
@@ -13,6 +14,7 @@ export default function SettingsRoute() {
   const c = useColors();
 
   return (
+    <BelowHeader>
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.content}>
       {SECTIONS.map(({ screen, title }) => {
         const s = settings[screen];
@@ -43,6 +45,7 @@ export default function SettingsRoute() {
         );
       })}
     </ScrollView>
+    </BelowHeader>
   );
 }
 

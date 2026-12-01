@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme, Link, Stack, ThemeProvider } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useColorScheme } from "react-native";
 import { SettingsProvider } from "@/settings/settings";
 import { palette } from "@/theme";
@@ -18,7 +19,11 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen
             name="index"
-            options={{ title: "Pokédex", headerRight: () => <Link href="/settings">Settings</Link> }}
+            options={{ title: "Pokédex", headerRight: () => (
+                <Link href="/settings" accessibilityLabel="Settings">
+                  <SymbolView name={{ ios: "gearshape.fill", android: "settings", web: "settings" }} size={24} tintColor={c.text} />
+                </Link>
+              ), }}
           />
           <Stack.Screen name="pokemon/[id]" options={{ title: "Pokémon" }} />
           <Stack.Screen name="settings" options={{ title: "Settings", presentation: "modal" }} />
