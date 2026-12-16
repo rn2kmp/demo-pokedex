@@ -11,17 +11,33 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const tenths = (v: number) => (v % 10 === 0 ? `${v / 10}` : `${Math.floor(v / 10)}.${v % 10}`);
 
 export function PokemonDetailRn({ id, http }: { id: number; http: HttpClient }) {
-  const c = useColors();
   const [detail, setDetail] = useState<PokemonDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    setError(null);
     pokeApi.detail(http, id).then(setDetail, (e) => setError(e instanceof Error ? e.message : String(e)));
   }, [http, id]);
 
   useEffect(load, [load]);
 
+  const retry = () => {
+    setError(null);
+    load();
+  };
+
+  return <PokemonDetailView detail={detail} error={error} load={retry} />;
+}
+
+export function PokemonDetailView({
+  detail,
+  error,
+  load,
+}: {
+  detail: PokemonDetail | null;
+  error: string | null;
+  load: () => void;
+}) {
+  const c = useColors();
   const body = { fontSize: text.body, color: c.text };
 
   if (error) return <Centered><PrimaryButton title={`Retry: ${error}`} onPress={load} /></Centered>;

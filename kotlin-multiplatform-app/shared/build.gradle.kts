@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
-    id("dev.rn2kmp") version "0.1.1"
+    id("dev.rn2kmp") version "0.2.0"
 }
 
 rn2kmp {

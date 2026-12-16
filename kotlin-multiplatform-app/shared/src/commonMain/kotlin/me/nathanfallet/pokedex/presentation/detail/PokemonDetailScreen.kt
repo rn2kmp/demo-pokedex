@@ -6,10 +6,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import me.nathanfallet.pokedex.di.PokedexGraph
@@ -35,12 +37,14 @@ fun PokemonDetailScreen(
         PokemonDetailViewModel(pokemonId, PokedexGraph.getPokemonDetail)
     },
 ) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
     PokedexTheme {
         Box(modifier.fillMaxSize().background(PokedexTheme.colors.background)) {
-            when (val state = viewModel.state) {
-                PokemonDetailUiState.Loading -> Centered { Loading() }
-                is PokemonDetailUiState.Error -> Centered { PrimaryButton("Retry: ${state.message}", viewModel::load) }
-                is PokemonDetailUiState.Content -> PokemonDetailContent(state.pokemon)
+            val current = state
+            when {
+                current.error != null -> Centered { PrimaryButton("Retry: ${current.error}", viewModel::load) }
+                current.pokemon != null -> PokemonDetailContent(current.pokemon)
+                else -> Centered { Loading() }
             }
         }
     }

@@ -1,38 +1,39 @@
 package me.nathanfallet.pokedex.presentation.detail
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import me.nathanfallet.pokedex.domain.model.PokemonDetail
 import me.nathanfallet.pokedex.domain.usecase.GetPokemonDetailUseCase
 
-sealed interface PokemonDetailUiState {
-    data object Loading : PokemonDetailUiState
-    data class Error(val message: String) : PokemonDetailUiState
-    data class Content(val pokemon: PokemonDetail) : PokemonDetailUiState
-}
+data class PokemonDetailUiState(
+    val pokemon: PokemonDetail? = null,
+    val error: String? = null,
+)
 
 class PokemonDetailViewModel(
     private val pokemonId: Int,
     private val getPokemonDetail: GetPokemonDetailUseCase,
 ) : ViewModel() {
-    var state: PokemonDetailUiState by mutableStateOf(PokemonDetailUiState.Loading)
-        private set
+    private val mutableState = MutableStateFlow(PokemonDetailUiState())
+    val state = mutableState.asStateFlow()
 
     init {
         load()
     }
 
     fun load() {
-        state = PokemonDetailUiState.Loading
         viewModelScope.launch {
-            state = try {
-                PokemonDetailUiState.Content(getPokemonDetail(pokemonId))
+            mutableState.value = PokemonDetailUiState()
+            mutableState.value = try {
+                PokemonDetailUiState(pokemon = getPokemonDetail(pokemonId))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                PokemonDetailUiState.Error(e.message ?: "Unknown error")
+                PokemonDetailUiState(error = e.message ?: "Unknown error")
             }
         }
     }

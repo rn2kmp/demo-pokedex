@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import me.nathanfallet.pokedex.di.PokedexGraph
@@ -34,7 +35,7 @@ fun PokemonListScreen(
     viewModel: PokemonListViewModel = viewModel { PokemonListViewModel(PokedexGraph.getPokemonPage) },
 ) {
     PokedexTheme {
-        val state = viewModel.state
+        val state by viewModel.state.collectAsStateWithLifecycle()
         val listState = rememberLazyListState()
         val nearEnd by remember {
             derivedStateOf {

@@ -10,7 +10,6 @@ const PAGE_SIZE = 30;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function PokemonListRn({ http, onPokemonClick }: { http: HttpClient; onPokemonClick: (id: number) => void }) {
-  const c = useColors();
   const [items, setItems] = useState<PokemonSummary[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -41,6 +40,31 @@ export function PokemonListRn({ http, onPokemonClick }: { http: HttpClient; onPo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  return (
+    <PokemonListView
+      items={items}
+      loading={loading}
+      error={error}
+      loadMore={loadMore}
+      onPokemonClick={onPokemonClick}
+    />
+  );
+}
+
+export function PokemonListView({
+  items,
+  loading,
+  error,
+  loadMore,
+  onPokemonClick,
+}: {
+  items: PokemonSummary[];
+  loading: boolean;
+  error: string | null;
+  loadMore: () => void;
+  onPokemonClick: (id: number) => void;
+}) {
+  const c = useColors();
   return (
     <FlatList
       style={{ backgroundColor: c.background }}

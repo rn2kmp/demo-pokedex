@@ -4,18 +4,21 @@ import type { HttpClient } from "@/pokedex/api";
 
 export type Owner = "rn" | "kmp";
 export type ScreenName = "list" | "detail";
-export type ScreenSetting = { owner: Owner; http: HttpClient };
+export type ScreenSetting = { owner: Owner; state: Owner; http: HttpClient };
 export type Settings = Record<ScreenName, ScreenSetting>;
 
 const KEY = "pokedex.settings";
 const DEFAULTS: Settings = {
-  list: { owner: "rn", http: "axios" },
-  detail: { owner: "rn", http: "axios" },
+  list: { owner: "rn", state: "rn", http: "axios" },
+  detail: { owner: "rn", state: "rn", http: "axios" },
 };
 
-/** KMP screens fetch their own data, with Ktor only: axios does not exist there. */
-export const normalize = (s: ScreenSetting): ScreenSetting =>
-  s.owner === "kmp" ? { owner: "kmp", http: "ktor" } : s;
+/** A Kotlin layer also owns the layers below it. */
+export function normalize(setting: ScreenSetting): ScreenSetting {
+  const state = setting.owner === "kmp" ? "kmp" : setting.state;
+  const http = state === "kmp" ? "ktor" : setting.http;
+  return { ...setting, state, http };
+}
 
 type Ctx = { settings: Settings; update: (screen: ScreenName, patch: Partial<ScreenSetting>) => void };
 const SettingsContext = createContext<Ctx>({ settings: DEFAULTS, update: () => {} });
