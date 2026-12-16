@@ -18,7 +18,8 @@ export default function SettingsRoute() {
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.content}>
       {SECTIONS.map(({ screen, title }) => {
         const s = settings[screen];
-        const kmp = s.owner === "kmp";
+        const compose = s.owner === "kmp";
+        const kotlinState = s.state === "kmp";
         return (
           <View key={screen} style={styles.section}>
             <Text style={[styles.title, { color: c.text }]}>{title}</Text>
@@ -28,15 +29,23 @@ export default function SettingsRoute() {
               options={[{ value: "rn", label: "React Native" }, { value: "kmp", label: "KMP (Compose)" }]}
               onChange={(owner) => update(screen, { owner })}
             />
+            <Text style={[styles.label, { color: c.secondary }]}>State</Text>
+            <Segmented
+              value={s.state}
+              options={[{ value: "rn", label: "React", disabled: compose }, { value: "kmp", label: "Kotlin (StateFlow)" }]}
+              onChange={(state) => update(screen, { state })}
+            />
             <Text style={[styles.label, { color: c.secondary }]}>HTTP client</Text>
             <Segmented
               value={s.http}
-              options={[{ value: "axios", label: "axios", disabled: kmp }, { value: "ktor", label: "Ktor (KMP)" }]}
+              options={[{ value: "axios", label: "axios", disabled: kotlinState }, { value: "ktor", label: "Ktor (KMP)" }]}
               onChange={(http) => update(screen, { http })}
             />
             <Text style={[styles.hint, { color: c.secondary }]}>
-              {kmp
-                ? "KMP screens load their data themselves, with Ktor (PokeKotlin) only."
+              {compose
+                ? "Compose uses the Kotlin ViewModel and Ktor."
+                : kotlinState
+                  ? "React Native observes a Kotlin ViewModel using StateFlow and Ktor."
                 : s.http === "axios"
                   ? "React Native screen, data from pokenode-ts (axios)."
                   : "React Native screen, data from PokeKotlin (Ktor) through rn2kmp."}

@@ -8,15 +8,18 @@ Multiplatform), linked by the rn2kmp Gradle plugin. Setup steps are not repeated
 
 ## Settings
 
-Each screen (List, Detail) has its own owner and, when React Native owns it, its own HTTP client.
+Each screen (List, Detail) independently chooses its UI, state owner, and HTTP client.
 
-| Screen owner | HTTP client | Where the data comes from |
-| --- | --- | --- |
-| React Native | axios | [`pokenode-ts`](https://github.com/Gabb-c/pokenode-ts) (axios) called from JS |
-| React Native | Ktor | PokeKotlin (Ktor) called through the rn2kmp-exported `fetchPokemonPage` / `fetchPokemonDetail` |
-| KMP (Compose) | Ktor only | [`PokeKotlin`](https://github.com/PokeAPI/pokekotlin) called by the Compose screen itself |
+| UI | State | HTTP | How it works |
+| --- | --- | --- | --- |
+| React Native | React | axios | JavaScript calls [`pokenode-ts`](https://github.com/Gabb-c/pokenode-ts). |
+| React Native | React | Ktor | JavaScript calls the exported `fetchPokemonPage` and `fetchPokemonDetail` functions. |
+| React Native | Kotlin | Ktor | React observes a Kotlin ViewModel through a generated StateFlow hook. |
+| Compose | Kotlin | Ktor | Compose observes the same Kotlin ViewModels directly. |
 
-KMP has no axios, so choosing KMP locks the client to Ktor. Settings are saved with AsyncStorage.
+Selecting Compose requires Kotlin state. Selecting Kotlin state requires Ktor ([`PokeKotlin`](https://github.com/PokeAPI/pokekotlin)). Settings are saved with AsyncStorage.
+
+The Kotlin state mode acquires a presenter handle in a React effect. The presenter owns a ViewModelStore, and the screen observes the presenter through `usePokemonListState` or `usePokemonDetailState`. On cleanup, the screen clears the store and releases the handle.
 The two variants share the same design tokens (`src/theme.ts` and `PokedexTheme.kt`, to keep in sync), light and dark.
 
 Navigation always belongs to React Native (expo-router). The KMP list screen reports taps with `onPokemonClick(id)`.
@@ -28,7 +31,7 @@ react-native-app/src
 ├── app/                 expo-router routes: list, pokemon/[id], settings
 ├── components/          RN list/detail screens, UI bits
 ├── pokedex/api.ts       axios (pokenode-ts) or Ktor (rn2kmp) behind one interface
-├── settings/            settings context + persistence + "KMP => Ktor" rule
+├── settings/            settings context, persistence and dependency rules
 └── theme.ts             design tokens
 
 kotlin-multiplatform-app/shared/src/commonMain/kotlin/me/nathanfallet/pokedex
@@ -36,7 +39,7 @@ kotlin-multiplatform-app/shared/src/commonMain/kotlin/me/nathanfallet/pokedex
 ├── data/                PokeKotlin repository + mappers
 ├── presentation/        Compose screens, ViewModels, theme, components
 ├── di/                  manual dependency graph
-└── bridge/              the only place with rn2kmp annotations (exported functions and components)
+└── bridge/              the only place with rn2kmp annotations (exported functions, StateFlows and components)
 ```
 
 ## Standalone KMP app (no React Native shell)
